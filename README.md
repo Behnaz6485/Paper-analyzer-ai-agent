@@ -1,5 +1,7 @@
 # 🔬 Paper Analyzer AI Agent
 
+*Created by **Behnaz** ([@Behnaz6485](https://github.com/Behnaz6485))*
+
 **Drop in a research paper, get a plain-English breakdown and a ready-to-present slide deck in under a minute.**
 
 Paper Analyzer reads your PDF, Word or text file, asks Claude to explain it, and gives you back four clear sections plus a downloadable PowerPoint (`.pptx`). No server, no install, no sign-up: it is a single web page that runs in your browser with your own Anthropic API key.
@@ -125,3 +127,9 @@ Ideas, bug reports and pull requests are welcome. Open an [issue](../../issues) 
 ## ⭐ Like it?
 
 If this saved you time, give the repo a star so others can find it.
+
+## 👩‍🔬 Author
+
+Paper Analyzer AI Agent is created and maintained by **Behnaz** ([@Behnaz6485](https://github.com/Behnaz6485)).
+
+© 2026 Behnaz. All rights reserved.
