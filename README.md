@@ -4,6 +4,10 @@
 
 Paper Analyzer reads your PDF, Word or text file, asks Claude to explain it, and gives you back four clear sections plus a downloadable PowerPoint (`.pptx`). No server, no install, no sign-up: it is a single web page that runs in your browser with your own Anthropic API key.
 
+### 👉 Try it now: **[behnaz6485.github.io/Paper-analyzer-ai-agent](https://behnaz6485.github.io/Paper-analyzer-ai-agent/)**
+
+Nothing to install. Open the link, paste your own Anthropic API key, and drop in a paper.
+
 ---
 
 ## ✨ What it does
@@ -20,11 +24,11 @@ Good for journal clubs, literature reviews, quick lab-meeting slides, or just un
 
 ## 🚀 Quick start
 
-1. **Get an API key** at [console.anthropic.com](https://console.anthropic.com/settings/keys).
-2. **Download the app.** Save [`app.jsx`](app.jsx) to your computer and rename it to `paper-analyzer.html` (the file is a plain HTML page).
-3. **Open it** in Chrome, Edge, Firefox or Safari (double-click the file).
-4. Paste your key, click **Save**, then **Test ✓** to check it works.
-5. Drag your paper onto the drop zone and click **🔬 Analyze + Export PPTX**.
+1. **Get an API key** at [console.anthropic.com](https://console.anthropic.com/settings/keys). Each person uses their own key and pays only for their own use.
+2. **Open the app** at [behnaz6485.github.io/Paper-analyzer-ai-agent](https://behnaz6485.github.io/Paper-analyzer-ai-agent/).
+   *Prefer to run it offline?* Save [`app.jsx`](app.jsx) to your computer, rename it to `paper-analyzer.html` and double-click it.
+3. Paste your key, click **Save**, then **Test ✓** to check it works.
+4. Drag your paper onto the drop zone and click **🔬 Analyze + Export PPTX**.
 
 The analysis appears on the page and the `.pptx` downloads automatically. Use **⬇ Re-download PPTX** if you need it again.
 

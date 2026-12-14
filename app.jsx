@@ -17,8 +17,8 @@
   .card{background:#fff;border-radius:14px;padding:1.4rem;margin-bottom:16px;border:1px solid #e5e5e5;box-shadow:0 2px 8px rgba(0,0,0,.04)}
   label{font-size:12px;color:#888;display:block;margin-bottom:5px;margin-top:12px;font-weight:500}
   label:first-child{margin-top:0}
-  input[type=text]{width:100%;padding:9px 12px;font-size:14px;border:1.5px solid #e0e0e0;border-radius:8px;outline:none;background:#fafafa;transition:border .15s}
-  input[type=text]:focus{border-color:#378ADD;background:#fff}
+  input[type=text],input[type=password]{width:100%;padding:9px 12px;font-size:14px;border:1.5px solid #e0e0e0;border-radius:8px;outline:none;background:#fafafa;transition:border .15s}
+  input[type=text]:focus,input[type=password]:focus{border-color:#378ADD;background:#fff}
   .apirow{display:flex;gap:8px;align-items:center}
   .apirow input{flex:1}
   .dropzone{border:2px dashed #ccc;border-radius:10px;padding:28px;text-align:center;cursor:pointer;background:#fafafa;margin-top:12px;transition:all .15s}
@@ -59,11 +59,11 @@
   <div class="card">
     <label>Your Anthropic API Key</label>
     <div class="apirow">
-      <input type="text" id="apikey" placeholder="sk-ant-api03-..." />
+      <input type="password" id="apikey" placeholder="sk-ant-api03-..." autocomplete="off" />
       <button class="btn btn-green" style="padding:10px 16px;font-size:13px" onclick="saveKey()">Save</button>
       <button class="btn btn-blue" style="padding:10px 16px;font-size:13px" onclick="testKey()">Test ✓</button>
     </div>
-    <div style="font-size:11px;color:#aaa;margin-top:6px">Get key at <a href="https://console.anthropic.com/keys" target="_blank" style="color:#378ADD">console.anthropic.com/keys</a></div>
+    <div style="font-size:11px;color:#aaa;margin-top:6px">Get key at <a href="https://console.anthropic.com/keys" target="_blank" rel="noopener" style="color:#378ADD">console.anthropic.com/keys</a> · Your key stays in this browser and is sent only to api.anthropic.com.</div>
   </div>
 
   <div class="card">
