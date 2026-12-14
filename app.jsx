@@ -143,15 +143,21 @@ function addFiles(list) {
   renderTags();
 }
 
+// Escape text before putting it into innerHTML, so file names and model output
+// are shown as plain text and can never run as HTML/JS (XSS).
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
 function removeFile(name) {
   FILES = FILES.filter(f => f.name !== name);
   renderTags();
 }
 
 function renderTags() {
-  document.getElementById('filetags').innerHTML = FILES.map(f =>
-    `<span class="filetag">${fileIcon(f.name)} ${f.name.length>30?f.name.slice(0,28)+'...':f.name}
-     <span class="rm" onclick="removeFile('${f.name.replace(/'/g,"\\'")}')">✕</span></span>`
+  document.getElementById('filetags').innerHTML = FILES.map((f, i) =>
+    `<span class="filetag">${fileIcon(f.name)} ${escapeHtml(f.name.length>30?f.name.slice(0,28)+'...':f.name)}
+     <span class="rm" onclick="removeFile(FILES[${i}].name)">✕</span></span>`
   ).join('');
 }
 
@@ -280,8 +286,8 @@ function renderResults(analysis) {
         <span class="title">${LABELS[sec]}</span>
       </div>
       <div class="sec-body">
-        <div class="summary">${d.summary||''}</div>
-        <div class="detail">${d.detail||''}</div>
+        <div class="summary">${escapeHtml(d.summary)}</div>
+        <div class="detail">${escapeHtml(d.detail)}</div>
       </div>
     </div>`;
   }).join('');
