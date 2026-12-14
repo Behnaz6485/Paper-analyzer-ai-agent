@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<title>Research Paper Analyzer</title>
+<title>Research Paper Analyzer · by Behnaz</title>
+<meta name="description" content="Turn any research paper into a clear, plain-English breakdown and a ready-to-present slide deck in under a minute. Free, in your browser, with your own Claude API key."/>
+<meta name="author" content="Behnaz"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
@@ -17,8 +19,8 @@
   .card{background:#fff;border-radius:14px;padding:1.4rem;margin-bottom:16px;border:1px solid #e5e5e5;box-shadow:0 2px 8px rgba(0,0,0,.04)}
   label{font-size:12px;color:#888;display:block;margin-bottom:5px;margin-top:12px;font-weight:500}
   label:first-child{margin-top:0}
-  input[type=text]{width:100%;padding:9px 12px;font-size:14px;border:1.5px solid #e0e0e0;border-radius:8px;outline:none;background:#fafafa;transition:border .15s}
-  input[type=text]:focus{border-color:#378ADD;background:#fff}
+  input[type=text],input[type=password]{width:100%;padding:9px 12px;font-size:14px;border:1.5px solid #e0e0e0;border-radius:8px;outline:none;background:#fafafa;transition:border .15s}
+  input[type=text]:focus,input[type=password]:focus{border-color:#378ADD;background:#fff}
   .apirow{display:flex;gap:8px;align-items:center}
   .apirow input{flex:1}
   .dropzone{border:2px dashed #ccc;border-radius:10px;padding:28px;text-align:center;cursor:pointer;background:#fafafa;margin-top:12px;transition:all .15s}
@@ -44,6 +46,11 @@
   .summary{font-size:13px;color:#666;line-height:1.7;margin-bottom:8px;font-style:italic}
   .detail{font-size:14px;color:#333;line-height:1.8}
   .success{color:#1D9E75;font-size:13px;font-weight:600}
+  .intro{background:#fff;border-radius:14px;padding:1.2rem 1.4rem;margin-bottom:16px;border:1px solid #e5e5e5;font-size:14px;line-height:1.7;color:#444}
+  .intro .lead{font-size:17px;font-weight:600;color:#1a1a2e;margin-bottom:6px}
+  .intro ol{margin:8px 0 0 20px}
+  .foot{text-align:center;font-size:12px;color:#999;margin-top:28px;line-height:1.9}
+  .foot a{color:#378ADD;text-decoration:none}
 </style>
 </head>
 <body>
@@ -52,18 +59,28 @@
     <div class="logo">🔬</div>
     <div>
       <h1>Research Paper Analyzer</h1>
-      <div class="sub">PDF · Word · TXT · Multi-file · Auto PPTX Export</div>
+      <div class="sub">by Behnaz · PDF · Word · TXT · Multi-file · Auto PPTX Export</div>
     </div>
+  </div>
+
+  <div class="intro">
+    <p class="lead">Understand any research paper in minutes, not hours.</p>
+    <p>Drop in a paper and get a plain-English breakdown of the <b>problem</b>, the <b>theory</b>, the <b>solution</b> and the <b>next steps</b>, plus a 6-slide PowerPoint ready for your journal club or lab meeting.</p>
+    <ol>
+      <li>Paste your Anthropic API key and click <b>Save</b>.</li>
+      <li>Drop your PDF, Word or text file below.</li>
+      <li>Click <b>Analyze</b>. Your slides download automatically.</li>
+    </ol>
   </div>
 
   <div class="card">
     <label>Your Anthropic API Key</label>
     <div class="apirow">
-      <input type="text" id="apikey" placeholder="sk-ant-api03-..." />
+      <input type="password" id="apikey" placeholder="sk-ant-api03-..." autocomplete="off" />
       <button class="btn btn-green" style="padding:10px 16px;font-size:13px" onclick="saveKey()">Save</button>
       <button class="btn btn-blue" style="padding:10px 16px;font-size:13px" onclick="testKey()">Test ✓</button>
     </div>
-    <div style="font-size:11px;color:#aaa;margin-top:6px">Get key at <a href="https://console.anthropic.com/keys" target="_blank" style="color:#378ADD">console.anthropic.com/keys</a></div>
+    <div style="font-size:11px;color:#aaa;margin-top:6px">Get key at <a href="https://console.anthropic.com/keys" target="_blank" rel="noopener" style="color:#378ADD">console.anthropic.com/keys</a> · Your key stays in this browser and is sent only to api.anthropic.com.</div>
   </div>
 
   <div class="card">
@@ -93,6 +110,10 @@
 
   <div class="log" id="log" style="display:none"></div>
   <div id="results"></div>
+  <footer class="foot">
+    Made with ❤️ by <b>Behnaz</b> · © 2026 Behnaz. All rights reserved.<br/>
+    <a href="https://github.com/Behnaz6485/Paper-analyzer-ai-agent" target="_blank" rel="noopener">View the project on GitHub</a>
+  </footer>
 </div>
 
 <script>
@@ -119,7 +140,7 @@ async function testKey() {
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'content-type':'application/json', 'x-api-key':k, 'anthropic-version':'2023-06-01' },
+      headers: { 'content-type':'application/json', 'x-api-key':k, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
       body: JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:10, messages:[{role:'user',content:'Say OK'}] })
     });
     const d = await r.json();
@@ -143,15 +164,21 @@ function addFiles(list) {
   renderTags();
 }
 
+// Escape text before putting it into innerHTML, so file names and model output
+// are shown as plain text and can never run as HTML/JS (XSS).
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
 function removeFile(name) {
   FILES = FILES.filter(f => f.name !== name);
   renderTags();
 }
 
 function renderTags() {
-  document.getElementById('filetags').innerHTML = FILES.map(f =>
-    `<span class="filetag">${fileIcon(f.name)} ${f.name.length>30?f.name.slice(0,28)+'...':f.name}
-     <span class="rm" onclick="removeFile('${f.name.replace(/'/g,"\\'")}')">✕</span></span>`
+  document.getElementById('filetags').innerHTML = FILES.map((f, i) =>
+    `<span class="filetag">${fileIcon(f.name)} ${escapeHtml(f.name.length>30?f.name.slice(0,28)+'...':f.name)}
+     <span class="rm" onclick="removeFile(FILES[${i}].name)">✕</span></span>`
   ).join('');
 }
 
@@ -224,7 +251,7 @@ function parseSections(raw) {
 async function callClaude(apiKey, content) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'content-type':'application/json', 'x-api-key':apiKey, 'anthropic-version':'2023-06-01' },
+    headers: { 'content-type':'application/json', 'x-api-key':apiKey, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
     body: JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:1500, messages:[{role:'user',content}] })
   });
   const d = await r.json();
@@ -280,8 +307,8 @@ function renderResults(analysis) {
         <span class="title">${LABELS[sec]}</span>
       </div>
       <div class="sec-body">
-        <div class="summary">${d.summary||''}</div>
-        <div class="detail">${d.detail||''}</div>
+        <div class="summary">${escapeHtml(d.summary)}</div>
+        <div class="detail">${escapeHtml(d.detail)}</div>
       </div>
     </div>`;
   }).join('');
