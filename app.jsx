@@ -35,7 +35,7 @@
   .btn-green{background:linear-gradient(135deg,#1D9E75,#157a5a)}
   .btn-purple{background:linear-gradient(135deg,#7F77DD,#5a52b5)}
   .log{background:#0d1117;border-radius:10px;padding:14px;font-family:'Courier New',monospace;font-size:12px;line-height:2;min-height:60px;margin-bottom:16px;max-height:240px;overflow-y:auto;border:1px solid #222}
-  .ok{color:#4CAF50}.err{color:#F44336}.info{color:#888}.wait{color:#378ADD}
+  .ok{color:#4CAF50}.err{color:#F44336}.info{color:#888}.wait{color:#378ADD}.warn{color:#F0A030}
   .section{border:1px solid #e8e8e8;border-radius:12px;margin-bottom:10px;overflow:hidden;background:#fff}
   .sec-head{display:flex;align-items:center;padding:14px 18px;cursor:pointer;user-select:none;border-left:5px solid #ccc}
   .sec-head:hover{background:#f9f9f9}
@@ -98,6 +98,9 @@
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 let FILES = [], LAST_ANALYSIS = null, LAST_TITLE = '';
+// About 120k characters (~30k tokens) of paper text in total, shared across all files.
+const MAX_TOTAL_CHARS = 120000;
+const MAX_PDF_PAGES = 60;
 
 window.onload = () => {
   const k = localStorage.getItem('anthropic_key');
@@ -177,18 +180,19 @@ async function extractText(file) {
     const ab = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise;
     let text = '';
-    for (let i = 1; i <= Math.min(pdf.numPages, 12); i++) {
+    if (pdf.numPages > MAX_PDF_PAGES) log(file.name + ' has ' + pdf.numPages + ' pages; only the first ' + MAX_PDF_PAGES + ' are read.', 'warn');
+    for (let i = 1; i <= Math.min(pdf.numPages, MAX_PDF_PAGES); i++) {
       const pg = await pdf.getPage(i);
       const ct = await pg.getTextContent();
       text += ct.items.map(x => x.str).join(' ') + '\n';
     }
-    return text.trim().slice(0, 9000);
+    return text.trim();
   }
   if (['txt','md'].includes(ext)) return await file.text();
   if (ext === 'docx') {
     const ab = await file.arrayBuffer();
     const r = await mammoth.extractRawText({ arrayBuffer: ab });
-    return r.value.slice(0, 9000);
+    return r.value;
   }
   return '[File: ' + file.name + ']';
 }
@@ -308,12 +312,16 @@ async function run() {
     LAST_TITLE = title;
     let combined = 'Title: "' + title + '"\n\n';
 
+    const perFile = Math.floor(MAX_TOTAL_CHARS / Math.max(FILES.length, 1));
     for (const f of FILES) {
       log('Reading ' + f.name + '...');
       try {
         const text = await extractText(f);
-        combined += '---' + f.name + '---\n' + text.slice(0,6000) + '\n\n';
+        combined += '---' + f.name + '---\n' + text.slice(0, perFile) + '\n\n';
         log('Extracted from ' + f.name + ' (' + text.length + ' chars)', 'ok');
+        if (text.length > perFile) {
+          log('Note: ' + f.name + ' is long, so only the first ' + perFile + ' of ' + text.length + ' characters (' + Math.round(100*perFile/text.length) + '%) were sent to Claude.', 'warn');
+        }
       } catch(e) {
         log('Could not read ' + f.name + ': ' + e.message, 'err');
       }
