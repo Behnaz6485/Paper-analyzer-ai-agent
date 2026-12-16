@@ -287,6 +287,49 @@ function renderResults(analysis) {
   }).join('');
 }
 
+// Turn "10.xxxx/...", "doi:10.xxxx/...", "https://doi.org/10.xxxx/..." or an arXiv
+// link/id into a DOI. Returns null if nothing usable is found.
+function toDoi(input) {
+  const s = (input || '').trim();
+  const arxiv = s.match(/arxiv\.org\/(?:abs|pdf)\/([0-9]{4}\.[0-9]{4,5})/i) ||
+                s.match(/^(?:arxiv:)?([0-9]{4}\.[0-9]{4,5})(?:v\d+)?$/i);
+  if (arxiv) return '10.48550/arXiv.' + arxiv[1];
+  const doi = s.match(/(10\.\d{4,9}\/[^\s?#]+)/);
+  return doi ? decodeURIComponent(doi[1]).replace(/[.,;]+$/, '') : null;
+}
+
+function stripTags(html) {
+  return (html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// Look up title and abstract for a DOI. Crossref covers most journals,
+// DataCite covers arXiv and many repositories. Both allow browser (CORS) calls.
+async function fetchDoiMetadata(doi) {
+  const enc = encodeURIComponent(doi);
+  try {
+    const r = await fetch('https://api.crossref.org/works/' + enc);
+    if (r.ok) {
+      const m = (await r.json()).message || {};
+      return {
+        source: 'Crossref',
+        title: (m.title || [])[0] || '',
+        authors: (m.author || []).map(a => [a.given, a.family].filter(Boolean).join(' ')).join(', '),
+        abstract: stripTags(m.abstract),
+      };
+    }
+  } catch (e) { /* fall through to DataCite */ }
+  const r = await fetch('https://api.datacite.org/dois/' + enc);
+  if (!r.ok) throw new Error('DOI not found (HTTP ' + r.status + ')');
+  const a = ((await r.json()).data || {}).attributes || {};
+  const desc = (a.descriptions || []).find(d => d.descriptionType === 'Abstract') || (a.descriptions || [])[0];
+  return {
+    source: 'DataCite',
+    title: ((a.titles || [])[0] || {}).title || '',
+    authors: (a.creators || []).map(c => c.name).join(', '),
+    abstract: stripTags(desc && desc.description),
+  };
+}
+
 async function run() {
   const apiKey = document.getElementById('apikey').value.trim();
   if (!apiKey) { alert('Please enter your Anthropic API key first.'); return; }
@@ -303,7 +346,7 @@ async function run() {
   clearLog();
 
   try {
-    const title = document.getElementById('title').value.trim() ||
+    let title = document.getElementById('title').value.trim() ||
                   FILES[0]?.name?.replace(/\.[^.]+$/,'') || 'Research Paper';
     LAST_TITLE = title;
     let combined = 'Title: "' + title + '"\n\n';
@@ -319,8 +362,29 @@ async function run() {
       }
     }
 
-    const doi = document.getElementById('doi').value.trim();
-    if (doi) combined += 'DOI/URL: ' + doi + '\n';
+    const doiInput = document.getElementById('doi').value.trim();
+    if (doiInput) {
+      combined += 'DOI/URL: ' + doiInput + '\n';
+      const doi = toDoi(doiInput);
+      if (!doi) {
+        log('No DOI or arXiv id found in "' + doiInput + '", sending it as a plain link.', 'err');
+      } else {
+        log('Looking up ' + doi + '...', 'wait');
+        try {
+          const meta = await fetchDoiMetadata(doi);
+          if (meta.title) combined += 'Paper title: ' + meta.title + '\n';
+          if (meta.authors) combined += 'Authors: ' + meta.authors + '\n';
+          if (meta.abstract) combined += 'Abstract: ' + meta.abstract + '\n';
+          if (!document.getElementById('title').value.trim() && !FILES.length && meta.title) {
+            title = LAST_TITLE = meta.title;
+          }
+          log(meta.abstract ? 'Found title and abstract via ' + meta.source
+                            : 'Found title via ' + meta.source + ' (no abstract available)', 'ok');
+        } catch (e) {
+          log('Could not look up ' + doi + ': ' + e.message, 'err');
+        }
+      }
+    }
 
     log('Calling Claude API...', 'wait');
     const prompt = combined + `
