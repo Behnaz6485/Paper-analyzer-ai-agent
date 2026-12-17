@@ -1,0 +1,11 @@
+{
+  "name": "paper-analyzer-ai-agent",
+  "private": true,
+  "description": "Browser-based Research Paper Analyzer that calls the Claude API",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}
