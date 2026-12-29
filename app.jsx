@@ -59,10 +59,14 @@
   <div class="card">
     <label>Your Anthropic API Key</label>
     <div class="apirow">
-      <input type="text" id="apikey" placeholder="sk-ant-api03-..." />
+      <input type="password" id="apikey" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false" />
       <button class="btn btn-green" style="padding:10px 16px;font-size:13px" onclick="saveKey()">Save</button>
       <button class="btn btn-blue" style="padding:10px 16px;font-size:13px" onclick="testKey()">Test ✓</button>
     </div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:normal;margin-top:8px;cursor:pointer">
+      <input type="checkbox" id="rememberkey" style="width:auto" /> Remember key on this device
+    </label>
+    <div style="font-size:11px;color:#b07a00;margin-top:4px">By default the key is kept only for this browser tab and cleared when you close it. "Remember" stores it unencrypted in this browser; avoid it on shared computers.</div>
     <div style="font-size:11px;color:#aaa;margin-top:6px">Get key at <a href="https://console.anthropic.com/keys" target="_blank" style="color:#378ADD">console.anthropic.com/keys</a></div>
   </div>
 
@@ -100,15 +104,23 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 let FILES = [], LAST_ANALYSIS = null, LAST_TITLE = '';
 
 window.onload = () => {
-  const k = localStorage.getItem('anthropic_key');
+  const remembered = localStorage.getItem('anthropic_key');
+  const k = sessionStorage.getItem('anthropic_key') || remembered;
   if (k) document.getElementById('apikey').value = k;
+  document.getElementById('rememberkey').checked = !!remembered;
 };
 
 function saveKey() {
   const k = document.getElementById('apikey').value.trim();
   if (!k) return alert('Enter your API key first.');
-  localStorage.setItem('anthropic_key', k);
-  alert('API key saved!');
+  sessionStorage.setItem('anthropic_key', k);
+  if (document.getElementById('rememberkey').checked) {
+    localStorage.setItem('anthropic_key', k);
+    alert('API key saved on this device.');
+  } else {
+    localStorage.removeItem('anthropic_key');
+    alert('API key saved for this tab only.');
+  }
 }
 
 async function testKey() {
