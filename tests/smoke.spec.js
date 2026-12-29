@@ -76,3 +76,55 @@ test('Test key button reports success against a mocked API', async ({ page }) =>
   await page.getByRole('button', { name: /test/i }).click();
   await expect(page.locator('#log')).toContainText(/valid/i);
 });
+
+test('full analysis: DOI lookup, long-file notice, escaped output, slides and key storage', async ({ page }) => {
+  const errors = await openApp(page);
+  page.on('dialog', (d) => d.accept());
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+
+  // Slide-deck stub that records the download name.
+  await page.evaluate(() => {
+    window.PptxGenJS = function () {
+      this.ShapeType = { rect: 'rect' };
+      this.addSlide = () => ({ addShape() {}, addText() {} });
+      this.writeFile = async ({ fileName }) => { window.savedDeck = fileName; };
+    };
+  });
+  await page.route('https://api.crossref.org/**', (route) => route.fulfill({
+    contentType: 'application/json',
+    headers: cors,
+    body: JSON.stringify({ message: { title: ['Looked-up title'], author: [], abstract: '<p>Looked-up abstract</p>' } }),
+  }));
+  let sent;
+  await page.route('https://api.anthropic.com/**', (route) => {
+    if (route.request().method() === 'POST') sent = route.request();
+    return route.fulfill({
+      contentType: 'application/json',
+      headers: cors,
+      body: JSON.stringify({ content: [{ type: 'text', text:
+        '##PROBLEM##\n<img src=x onerror="window.hacked=1">\n##PHYSICS##\nTheory\n##SOLUTION##\nResult\n##NEXTSTEPS##\nFuture' }] }),
+    });
+  });
+
+  await page.locator('#apikey').fill('sk-ant-test-key');
+  await page.getByRole('button', { name: 'Save' }).click();
+  expect(await page.evaluate(() => [sessionStorage.anthropic_key, localStorage.anthropic_key])).toEqual(['sk-ant-test-key', undefined]);
+
+  await page.locator('#doi').fill('https://doi.org/10.1234/abc');
+  await page.locator('#fileinput').setInputFiles({
+    name: '<b>long</b>.txt', mimeType: 'text/plain', buffer: Buffer.from('a'.repeat(130000)),
+  });
+  await page.locator('#runbtn').click();
+  await expect(page.locator('#donesign')).toBeVisible();
+
+  expect(sent.headers()['anthropic-dangerous-direct-browser-access']).toBe('true');
+  const prompt = sent.postDataJSON().messages[0].content;
+  expect(prompt).toContain('a'.repeat(120000));
+  expect(prompt).not.toContain('a'.repeat(120001));
+  expect(prompt).toContain('Looked-up abstract');
+  await expect(page.locator('#log')).toContainText('only the first 120000 of 130000');
+  await expect(page.locator('#results')).toContainText('<img src=x');
+  await expect(page.locator('#results img, #filetags b')).toHaveCount(0);
+  expect(await page.evaluate(() => [window.hacked, !!window.savedDeck])).toEqual([undefined, true]);
+  expect(errors).toEqual([]);
+});

@@ -1,8 +1,14 @@
 # 🔬 Paper Analyzer AI Agent
 
+*Created by **Behnaz** ([@Behnaz6485](https://github.com/Behnaz6485))*
+
 **Drop in a research paper, get a plain-English breakdown and a ready-to-present slide deck in under a minute.**
 
 Paper Analyzer reads your PDF, Word or text file, asks Claude to explain it, and gives you back four clear sections plus a downloadable PowerPoint (`.pptx`). No server, no install, no sign-up: it is a single web page that runs in your browser with your own Anthropic API key.
+
+### 👉 Try it now: **[behnaz6485.github.io/Paper-analyzer-ai-agent](https://behnaz6485.github.io/Paper-analyzer-ai-agent/)**
+
+Nothing to install. Open the link, paste your own Anthropic API key, and drop in a paper.
 
 ---
 
@@ -20,15 +26,15 @@ Good for journal clubs, literature reviews, quick lab-meeting slides, or just un
 
 ## 🚀 Quick start
 
-1. **Get an API key** at [console.anthropic.com](https://console.anthropic.com/settings/keys).
-2. **Download the app.** Save [`app.jsx`](app.jsx) to your computer and rename it to `paper-analyzer.html` (the file is a plain HTML page).
-3. **Open it** in Chrome, Edge, Firefox or Safari (double-click the file).
-4. Paste your key, click **Save**, then **Test ✓** to check it works.
-5. Drag your paper onto the drop zone and click **🔬 Analyze + Export PPTX**.
+1. **Get an API key** at [console.anthropic.com](https://console.anthropic.com/settings/keys). Each person uses their own key and pays only for their own use.
+2. **Open the app** at [behnaz6485.github.io/Paper-analyzer-ai-agent](https://behnaz6485.github.io/Paper-analyzer-ai-agent/).
+   *Prefer to run it offline?* Save [`app.jsx`](app.jsx) to your computer, rename it to `paper-analyzer.html` and double-click it.
+3. Paste your key, click **Save**, then **Test ✓** to check it works.
+4. Drag your paper onto the drop zone and click **🔬 Analyze + Export PPTX**.
 
 The analysis appears on the page and the `.pptx` downloads automatically. Use **⬇ Re-download PPTX** if you need it again.
 
-> 🔒 Your key is stored only in your own browser (`localStorage`) and is sent only to `api.anthropic.com`. Your paper never goes to any other server.
+> 🔒 Your key stays in your own browser and is sent only to `api.anthropic.com`. By default it is kept for the current tab only; tick **Remember key on this device** to keep it longer (stored unencrypted, so avoid this on shared computers). Your paper's text goes only to Anthropic. If you enter a DOI or arXiv link, that identifier is also sent to Crossref or DataCite to look up the paper's details.
 
 ## 🧪 Example
 
@@ -44,9 +50,10 @@ The analysis appears on the page and the `.pptx` downloads automatically. Use **
 Title: "Attention Is All You Need"
 
 ---attention_is_all_you_need.pdf---
-<first ~6,000 characters of the paper text>
+<paper text, up to ~120,000 characters in total>
 
 DOI/URL: https://arxiv.org/abs/1706.03762
+Paper title, authors and abstract: <looked up from the DOI>
 
 Analyze this research paper. You MUST reply using ONLY these exact 4 markers ...
 ##PROBLEM##  ##PHYSICS##  ##SOLUTION##  ##NEXTSTEPS##
@@ -104,14 +111,14 @@ The authors plan to apply attention-based models to other kinds of input such as
 
 Everything happens in one HTML file using three browser libraries loaded from a CDN:
 
-- [pdf.js](https://mozilla.github.io/pdf.js/) reads PDFs (first 12 pages)
+- [pdf.js](https://mozilla.github.io/pdf.js/) reads PDFs (first 60 pages)
 - [mammoth.js](https://github.com/mwilliamson/mammoth.js) reads Word `.docx` files
 - [PptxGenJS](https://gitbrent.github.io/PptxGenJS/) builds the slide deck
 
 ## 📌 Current limits
 
-- Only the start of each paper is analyzed (about the first 6,000 characters per file), so long papers are summarized from their opening pages.
-- A DOI or URL is passed to Claude as text only; the app does not download the paper from the link. Upload the file for a real analysis.
+- Up to about 120,000 characters are analyzed in total, shared evenly across your files, and up to 60 pages per PDF. The app tells you when a paper is cut.
+- For a DOI or arXiv link, the app looks up the title, authors and abstract, not the full paper. Other links are passed to Claude as text only. Upload the file for a full analysis.
 - Old Word `.doc` files are not read; save them as `.docx` first.
 
 ## 🤝 Contributing
@@ -121,3 +128,9 @@ Ideas, bug reports and pull requests are welcome. Open an [issue](../../issues) 
 ## ⭐ Like it?
 
 If this saved you time, give the repo a star so others can find it.
+
+## 👩‍🔬 Author
+
+Paper Analyzer AI Agent is created and maintained by **Behnaz** ([@Behnaz6485](https://github.com/Behnaz6485)).
+
+© 2026 Behnaz. All rights reserved.
